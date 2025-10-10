@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Reflection & Tasks</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Daily Reflection & Tasks</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="messages">
+            {% for category, message in messages %}
+            <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <div class="quote-of-the-day">
+            {% if quote_data %}
+                <blockquote>
+                    "{{ quote_data.quote }}"
+                    <footer>— {{ quote_data.author }}</footer>
+                </blockquote>
+            {% endif %}
+        </div>
+        
+        <div class="task-buttons">
+            <a href="{{ url_for('add_todo') }}" class="button primary">Add Tomorrow's To-Do</a>
+            <a href="{{ url_for('add_task_to_check') }}" class="button secondary">Add Task to Check</a>
+            <a href="{{ url_for('logout') }}" class="button tertiary">Log Out</a>
+        </div>
+
+        <div class="task-list">
+            <h2>Tomorrow's To-Dos</h2>
+            {% if todos %}
+                {% for todo in todos %}
+                    <div class="task-item {{ 'completed' if todo.status == 'complete' else 'pending' }}">
+                        <div class="task-details">
+                            <strong>{{ todo.task }}</strong>
+                            <span>({{ todo.time }}) - Priority: {{ todo.priority }}</span>
+                        </div>
+                        <form method="POST" action="{{ url_for('update_todo_status', todo_id=todo.id) }}" class="task-actions">
+                            <input type="hidden" name="status" value="{{ 'complete' if todo.status == 'pending' else 'pending' }}">
+                            <button type="submit" class="status-button">{{ 'Mark as Complete' if todo.status == 'pending' else 'Mark as Pending' }}</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-entries">No to-dos for today. Add one!</p>
+            {% endif %}
+
+            <h2>Tasks to Check</h2>
+            {% if tasks_to_check %}
+                {% for task in tasks_to_check %}
+                    <div class="task-item {{ 'completed' if task.time_status == 'complete' else 'pending' }}">
+                        <div class="task-details">
+                            <strong>{{ task.task_name }}</strong>
+                            <span>({{ task.minutes_used }} mins) - Category: {{ task.category }}</span>
+                        </div>
+                        <form method="POST" action="{{ url_for('update_task_status', task_id=task.id) }}" class="task-actions">
+                            <input type="hidden" name="status" value="{{ 'complete' if task.time_status != 'complete' else 'pending' }}">
+                            <button type="submit" class="status-button">{{ 'Mark as Complete' if task.time_status != 'complete' else 'Mark as Pending' }}</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="no-entries">No tasks to check today. Add one!</p>
+            {% endif %}
+        </div>
+
+        <hr>
+
+        <form method="POST" action="/add_entry">
+            <h3>Daily Reflection for {{ today_date }}</h3>
+            <input type="hidden" name="entry_date" value="{{ today_date }}">
+
+            <div class="form-group">
+                <label for="todays_wins">Today's Wins:</label>
+                <textarea id="todays_wins" name="todays_wins" placeholder="What did you get done today? Celebrate your progress, big or small!"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="gratitude_moment">A Gratitude Moment:</label>
+                <textarea id="gratitude_moment" name="gratitude_moment" placeholder="What are three things you're genuinely grateful for today?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="learning_reflection">Learning & Reflection:</label>
+                <textarea id="learning_reflection" name="learning_reflection" placeholder="What did you learn or gain a new insight into today? How can you apply it going forward?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="financial_checkin">Financial Well-being Check-in:</label>
+                <textarea id="financial_checkin" name="financial_checkin" placeholder="What's one small step you took today for your financial health?"></textarea>
+            </div>
+			
+			<div class="nav-links">
+				<a href="{{ url_for('view_principles') }}">My Principles</a>
+				<a href="{{ url_for('view_entries') }}">View Past Reflections</a>
+			</div>
+
+            <input type="submit" value="Save Reflection">
+        </form>
+        <div class="nav-links">
+            <a href="{{ url_for('view_entries') }}">View Past Reflections</a>
+        </div>
+    </div>
+</body>
+</html>

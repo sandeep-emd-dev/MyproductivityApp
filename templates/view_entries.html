@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Past Daily Entries</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Your Past Daily Entries</h1>
+        <div class="task-buttons">
+            <a href="{{ url_for('add_quote') }}" class="button secondary">Add New Quote</a>
+        </div>
+        <div class="nav-links"> 
+            <a href="/">Back to Dashboard</a>
+        </div>
+
+        {% if entries %}
+            {% for entry in entries %}
+            <div class="entry">
+                <h2>Date: {{ entry.entry_date }}</h2>
+                <p><strong>Today's Wins:</strong> {{ entry.todays_wins }}</p>
+                <p><strong>A Gratitude Moment:</strong> {{ entry.gratitude_moment }}</p>
+                <p><strong>Learning & Reflection:</strong> {{ entry.learning_reflection }}</p>
+                <p><strong>Financial Well-being Check-in:</strong> {{ entry.financial_checkin }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-entries">No entries found. Start by adding a daily reflection!</p>
+        {% endif %}
+
+        <div class="nav-links">
+            <a href="/">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>

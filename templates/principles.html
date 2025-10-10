@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Principles</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>My Principles</h1>
+		<div class="task-buttons">
+            <a href="{{ url_for('add_principle') }}" class="button primary">Add New Principle</a>
+        </div>
+
+        {% if principles %}
+            <ul class="principle-list">
+                {% for principle in principles %}
+                    <li>{{ principle.principle_text }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="no-entries">You haven't added any principles yet.</p>
+        {% endif %}
+
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
