@@ -5,6 +5,7 @@ from datetime import date
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 import random
+import datetime
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'your_super_secret_and_unique_key'
@@ -111,16 +112,76 @@ def logout():
 @app.route('/')
 @login_required
 def index():
-    today_date = date.today().strftime('%Y-%m-%d')
+    # Use datetime.date.today() for consistent database date comparison
+    today_date = datetime.date.today().isoformat()
     db = get_db()
+    user_id = g.user['id'] # Get the logged-in user ID
     
-    # Fetch a random quote
+    # --- 1. ORIGINAL QUERIES ---
+    
+    # Fetch a random quote (unchanged)
     quote_data = db.execute("SELECT quote, author FROM quotes ORDER BY RANDOM() LIMIT 1").fetchone()
     
-    todos = db.execute("SELECT * FROM todos_tomorrow WHERE date_added = ? ORDER BY priority", (today_date,)).fetchall()
-    tasks_to_check = db.execute("SELECT * FROM tasks_to_check WHERE date_added = ? ORDER BY minutes_used DESC", (today_date,)).fetchall()
+    # Fetch existing todos for today (unchanged)
+    todos = db.execute("SELECT * FROM todos_tomorrow WHERE date_added = ? AND user_id = ? ORDER BY priority", 
+                       (today_date, user_id)).fetchall()
     
-    return render_template('entry_form.html', today_date=today_date, todos=todos, tasks_to_check=tasks_to_check, quote_data=quote_data)
+    # Fetch existing tasks_to_check for today (unchanged)
+    tasks_to_check = db.execute("SELECT * FROM tasks_to_check WHERE date_added = ? AND user_id = ? ORDER BY minutes_used DESC", 
+                                (today_date, user_id)).fetchall()
+
+
+    # --- 2. NEW HABIT & SCORING LOGIC ---
+    
+    # Fetch all defined recurring habits for the user
+    habits = db.execute(
+        'SELECT * FROM daily_habits WHERE user_id = ? ORDER BY type', (user_id,)
+    ).fetchall()
+    
+    # Check which habits are completed today
+    completed_today = db.execute(
+        'SELECT habit_id FROM habit_completion WHERE user_id = ? AND date = ?',
+        (user_id, today_date)
+    ).fetchall()
+    
+    completed_habit_ids = [c['habit_id'] for c in completed_today]
+    
+    # Attach completion status to each habit object
+    for habit in habits:
+        habit_dict = dict(habit) # Convert Row to Dict if necessary
+        habit_dict['is_completed'] = habit['id'] in completed_habit_ids
+        
+    # --- 3. SCORE CALCULATION ---
+    
+    # Habit Scores
+    total_habits = len(habits)
+    achieved_habits = len(completed_habit_ids)
+    
+    # To-Do Scores (assuming completed=1 means done)
+    total_todos = len(todos)
+    completed_todos = sum(1 for todo in todos if todo['completed'] == 1)
+
+    # Note: If tasks_to_check also has a 'completed' status, you should include it here.
+    # For simplicity, we'll only use 'todos' for the base score for now.
+    
+    # Final Score
+    total_score = total_habits + total_todos
+    achieved_score = achieved_habits + completed_todos
+    
+    
+    # --- 4. RENDER TEMPLATE ---
+    
+    # Pass ALL necessary data to your template
+    return render_template('entry_form.html', 
+                           today_date=today_date, 
+                           todos=todos, 
+                           tasks_to_check=tasks_to_check, 
+                           quote_data=quote_data,
+                           
+                           # NEW variables for habits and scoring
+                           habits=habits, 
+                           achieved=achieved_score, 
+                           total=total_score)
 
 @app.route('/add_entry', methods=['POST'])
 @login_required
@@ -270,6 +331,42 @@ def add_quote():
         return redirect(url_for('view_entries'))
 
     return render_template('add_quote.html')
+
+@app.route('/delete_principle/<int:id>', methods=['POST'])
+@login_required 
+def delete_principle(id):
+    db = get_db()
+    # Ensure only the logged-in user can delete their own principle
+    db.execute('DELETE FROM principles WHERE id = ? AND user_id = ?',(id, g.user['id']))
+    db.commit()              
+    flash('Principle successfully removed!')
+    return redirect(url_for('principles.html')) # Change 'principles_page' to your actual principles route name
+
+@app.route('/complete_habit/<int:habit_id>', methods=['POST'])
+@login_required
+def complete_habit(habit_id):
+    db = get_db()
+    today = datetime.date.today().isoformat()
+    user_id = g.user['id']
+    
+    # Check if the habit is ALREADY completed today to prevent duplicates
+    existing = db.execute(
+        'SELECT id FROM habit_completion WHERE habit_id = ? AND user_id = ? AND date = ?',
+        (habit_id, user_id, today)
+    ).fetchone()
+
+    if not existing:
+        # Insert the completion record
+        db.execute(
+            'INSERT INTO habit_completion (user_id, habit_id, date) VALUES (?, ?, ?)',
+            (user_id, habit_id, today)
+        )
+        db.commit()
+        flash('Habit marked as complete!')
+    else:
+        flash('Habit was already completed today.')
+
+    return redirect(url_for('index')) # Or your homepage route
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0',debug=True)

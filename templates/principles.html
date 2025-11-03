@@ -14,14 +14,26 @@
         </div>
 
         {% if principles %}
-            <ul class="principle-list">
-                {% for principle in principles %}
-                    <li>{{ principle.principle_text }}</li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="no-entries">You haven't added any principles yet.</p>
-        {% endif %}
+    <ul class="principle-list">
+        {% for principle in principles %}
+            <li class="principle-item">
+                <div class="principle-content">
+                    <span class="principle-text">{{ principle.principle_text }}</span>
+                    
+                    <form method="POST" 
+                          action="{{ url_for('delete_principle', id=principle.id) }}" 
+                          onsubmit="return confirm('Are you sure you want to remove this principle?');"
+                          class="delete-form">
+                        
+                        <button type="submit" class="button delete">Remove</button>
+                    </form>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="no-entries">You haven't added any principles yet.</p>
+{% endif %}
 
         <div class="nav-links">
             <a href="{{ url_for('index') }}">Back to Dashboard</a>

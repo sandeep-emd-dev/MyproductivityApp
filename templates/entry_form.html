@@ -34,6 +34,43 @@
             <a href="{{ url_for('add_task_to_check') }}" class="button secondary">Add Task to Check</a>
             <a href="{{ url_for('logout') }}" class="button tertiary">Log Out</a>
         </div>
+		<div class="score-card text-center my-4 p-4 bg-light rounded shadow-sm">
+			<h3 class="mb-0">Today's Score: <span class="text-primary">{{ achieved }}/{{ total }}</span></h3>
+			{% if achieved == total and total > 0 %}
+			<p class="text-success h5 mt-2">✨ 10/10! Perfection Achieved! ✨</p>
+			{% elif total > 0 %}
+			<p class="text-info mt-2">Keep going, you can finish the rest!</p>
+			{% endif %}
+		</div>
+		
+		<h4 class="mt-4">Daily Habits Tracker</h4>
+		{% if habits %}
+			{% for habit in habits %}
+				<div class="habit-item">
+					<div class="habit-details">
+						<span>
+							{% if habit.is_completed %}
+								<i class="fas fa-check-circle text-success me-2"></i> {% else %}
+								<i class="far fa-circle text-muted me-2"></i>      {% endif %}
+							{{ habit.content }} 
+							<small class="text-muted">({{ habit.type }})</small>
+						</span>
+					</div>
+					
+					{% if not habit.is_completed %}
+						<form method="POST" action="{{ url_for('complete_habit', habit_id=habit.id) }}" class="habit-form">
+							<button type="submit" class="button success">Complete</button>
+						</form>
+					{% else %}
+						<button class="button secondary" disabled>Done</button>
+					{% endif %}
+				</div>
+			{% endfor %}
+		{% else %}
+			<p>No daily habits set up yet. (You need to manually insert them into the DB.)</p>
+		{% endif %}
+
+		
 
         <div class="task-list">
             <h2>Tomorrow's To-Dos</h2>

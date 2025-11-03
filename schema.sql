@@ -46,3 +46,23 @@ CREATE TABLE principles (
     principle_text TEXT NOT NULL
 );
 
+CREATE TABLE daily_habits (
+	    id INTEGER PRIMARY KEY AUTOINCREMENT,
+	    user_id INTEGER NOT NULL,
+	    content TEXT NOT NULL,
+	    type TEXT, -- e.g., 'Sleep', 'Diet', 'Code'
+	    FOREIGN KEY (user_id) REFERENCES users (id)
+);
+
+-- New Table 2: Tracks the completion of a habit on a specific day
+CREATE TABLE habit_completion (
+	    id INTEGER PRIMARY KEY AUTOINCREMENT,
+	    user_id INTEGER NOT NULL,
+	    habit_id INTEGER NOT NULL,
+	    -- Store date as 'YYYY-MM-DD'
+    date TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id),
+    FOREIGN KEY (habit_id) REFERENCES daily_habits (id)
+);
+
+
