@@ -32,8 +32,10 @@
         <div class="task-buttons">
             <a href="{{ url_for('add_todo') }}" class="button primary">Add Tomorrow's To-Do</a>
             <a href="{{ url_for('add_task_to_check') }}" class="button secondary">Add Task to Check</a>
+			<a href="{{ url_for('habits_page') }}" class="button secondary">Manage Habits</a>
             <a href="{{ url_for('logout') }}" class="button tertiary">Log Out</a>
         </div>
+		
 		<div class="score-card text-center my-4 p-4 bg-light rounded shadow-sm">
 			<h3 class="mb-0">Today's Score: <span class="text-primary">{{ achieved }}/{{ total }}</span></h3>
 			{% if achieved == total and total > 0 %}
@@ -42,8 +44,13 @@
 			<p class="text-info mt-2">Keep going, you can finish the rest!</p>
 			{% endif %}
 		</div>
+		<hr>
 		
-		<h4 class="mt-4">Daily Habits Tracker</h4>
+		<div class="section-header">
+			<h4 class="mt-4">Daily Habits Tracker</h4>
+			<a href="{{ url_for('habits_page') }}" class="chip-link">Manage</a>
+		</div>
+		
 		{% if habits %}
 			{% for habit in habits %}
 				<div class="habit-item">
@@ -59,21 +66,22 @@
 					
 					{% if not habit.is_completed %}
 						<form method="POST" action="{{ url_for('complete_habit', habit_id=habit.id) }}" class="habit-form">
-							<button type="submit" class="button success">Complete</button>
+							<button type="submit" class="habit-btn habit-btn-complete">✔ Complete</button>
 						</form>
 					{% else %}
-						<button class="button secondary" disabled>Done</button>
+						<button class="habit-btn habit-btn-done" disabled>✓ Done</button>
 					{% endif %}
+
 				</div>
 			{% endfor %}
 		{% else %}
-			<p>No daily habits set up yet. (You need to manually insert them into the DB.)</p>
+			 <p>No daily habits set up yet. <a href="{{ url_for('habits_page') }}">Add habits</a>.</p>
 		{% endif %}
 
 		
 
         <div class="task-list">
-            <h2>Tomorrow's To-Dos</h2>
+            <!--<h2>Tomorrow's To-Dos</h2>
             {% if todos %}
                 {% for todo in todos %}
                     <div class="task-item {{ 'completed' if todo.status == 'complete' else 'pending' }}">
@@ -89,7 +97,22 @@
                 {% endfor %}
             {% else %}
                 <p class="no-entries">No to-dos for today. Add one!</p>
-            {% endif %}
+            {% endif %}-->
+			
+			<h2>Upcoming To-Dos</h2>
+			{% if upcoming_todos %}
+				{% for u in upcoming_todos %}
+					<div class="task-item upcoming">
+					  <div class="task-details">
+						<strong>{{ u.task }}</strong>
+						<span>({{ u.date_added }}) - Priority: {{ u.priority }}</span>
+					  </div>
+					</div>
+				{% endfor %}
+			{% else %}
+				  <p class="no-entries">No upcoming to-dos.</p>
+			{% endif %}
+
 
             <h2>Tasks to Check</h2>
             {% if tasks_to_check %}
@@ -113,6 +136,7 @@
         <hr>
 
         <form method="POST" action="/add_entry">
+		
             <h3>Daily Reflection for {{ today_date }}</h3>
             <input type="hidden" name="entry_date" value="{{ today_date }}">
 

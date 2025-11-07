@@ -21,7 +21,10 @@
         {% endwith %}
 
         <form method="POST" action="/add_todo_to_db">
-            <input type="hidden" name="date_added" value="{{ today_date }}">
+			
+            <label for="date_added">Date</label>
+			<input type="date" id="date_added" name="date_added" value="{{ today_date }}" required>
+
             
             <div class="form-group">
                 <label for="task">Task:</label>

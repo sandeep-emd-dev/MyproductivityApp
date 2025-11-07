@@ -21,6 +21,7 @@
         {% endwith %}
 
         <form method="POST" action="{{ url_for('add_quote') }}">
+		
             <div class="form-group">
                 <label for="quote_text">Quote:</label>
                 <textarea id="quote_text" name="quote_text" required></textarea>
