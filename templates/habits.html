@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Habits</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .habit-form { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
+    .habit-form input, .habit-form select { padding:.5rem .6rem; border:1px solid #d1d5db; border-radius:8px; }
+    .habit-list { margin-top:1rem; }
+    .habit-item {
+      display:flex; align-items:center; justify-content:space-between; gap:.75rem;
+      background:#fff; padding:.6rem .8rem; border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin:.5rem 0;
+    }
+    .habit-meta { font-size:.85rem; color:#6b7280; }
+    .icon-btn { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px;
+      border:none; border-radius:8px; background:#f1f5f9; cursor:pointer; transition:background .15s, transform .05s; }
+    .icon-btn:hover { background:#e2e8f0; }
+    .icon-btn:active { transform:scale(.98); }
+    .icon-btn svg { fill:#64748b; }
+    .icon-btn:hover svg { fill:#dc2626; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Manage Habits</h1>
+
+    <form action="{{ url_for('add_habit_ui') }}" method="POST" class="habit-form">
+	{{ csrf_token() }}
+      <input type="text" name="content" placeholder="Habit name (e.g., Read 20 mins)" required>
+      <input type="text" name="type" placeholder="Type (Sleep/Diet/Code...)">
+      <button class="button primary" type="submit">Add Habit</button>
+      <a class="button secondary" href="{{ url_for('index') }}">Back to Dashboard</a>
+    </form>
+
+    {% if habits and habits|length %}
+      <div class="habit-list">
+        {% for h in habits %}
+          <div class="habit-item">
+            <div>
+              <div><strong>{{ h['content'] }}</strong></div>
+              {% if h['type'] %}<div class="habit-meta">{{ h['type'] }}</div>{% endif %}
+            </div>
+            <form action="{{ url_for('delete_habit_ui', habit_id=h['id']) }}" method="POST"
+                  onsubmit="return confirm('Delete this habit?');">
+              <button type="submit" class="icon-btn" aria-label="Delete habit" title="Delete">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M9 3h6a1 1 0 0 1 1 1v1h4v2H4V5h4V4a1 1 0 0 1 1-1zm1 6h2v10h-2V9zm4 0h2v10h-2V9zM7 9h2v10H7V9z"/>
+                </svg>
+              </button>
+            </form>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="no-entries">No habits yet. Add your first one above!</p>
+    {% endif %}
+  </div>
+</body>
+</html>
